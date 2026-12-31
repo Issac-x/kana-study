@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 20
       - run: corepack enable
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --no-frozen-lockfile
       - run: pnpm exec vite build
         env:
           PWA_BASE: /kana-study/
