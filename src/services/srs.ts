@@ -123,3 +123,8 @@ export function reviewItems(keys: string[], grade: Grade, now: Date = new Date()
 
 export const GOOD = Rating.Good;
 export const AGAIN = Rating.Again;
+
+/** 已学键集合：store 中存在记录即视为已学（用于首页卡片深色/浅色区分）。 */
+export function getLearnedKeys(): Set<string> {
+  return new Set(Object.keys(loadStore()));
+}

@@ -4,19 +4,25 @@ import { UndoIcon } from "@/components/Icon";
 
 /**
  * 假名笔顺动画（参考用，不参与判定）。
- * 数据来自 app/public/stroke-order.json（提取自 parsimonhi/animCJK，LGPL-3.0+）。
- * 格式: { [codePoint]: [ [strokePathD, ...], ... ] }，外层按笔顺序。
+ * 数据来自 app/public/stroke-medians.json（提取自 @k1low/hanzi-writer-data-jp）。
+ * 格式: { [codePoint]: { strokes: string[], medians: number[][][] } }
+ *   strokes  = 每笔的轮廓路径（用于浅色底字参考）
+ *   medians  = 每笔的中线点列 [[x,y],...]（1024 viewBox），沿中线逐笔动画=真实笔顺
  */
-type StrokeData = Record<string, string[][]>;
+interface KanaStrokeData {
+  strokes: string[];
+  medians: number[][][];
+}
+type StrokeData = Record<string, KanaStrokeData>;
 
 let cachedData: StrokeData | null = null;
 let loadPromise: Promise<StrokeData> | null = null;
 
 function loadStrokeData(): Promise<StrokeData> {
   if (!loadPromise) {
-    loadPromise = fetch(`${import.meta.env.BASE_URL}stroke-order.json`)
+    loadPromise = fetch(`${import.meta.env.BASE_URL}stroke-medians.json`)
       .then((res) => {
-        if (!res.ok) throw new Error(`stroke-order.json ${res.status}`);
+        if (!res.ok) throw new Error(`stroke-medians.json ${res.status}`);
         return res.json() as Promise<StrokeData>;
       })
       .then((data) => {
@@ -29,6 +35,18 @@ function loadStrokeData(): Promise<StrokeData> {
       });
   }
   return loadPromise;
+}
+
+/** 将中线点列转为 SVG 路径（M/L 折线）。单点退化为小线段以可描边。 */
+function medianToPath(points: number[][]): string {
+  if (!points || points.length === 0) return "";
+  if (points.length === 1) {
+    const [x, y] = points[0];
+    return `M ${x} ${y} L ${x + 1} ${y}`;
+  }
+  return points
+    .map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x} ${y}`)
+    .join(" ");
 }
 
 interface Props {
@@ -57,20 +75,20 @@ export function StrokeOrderAnimation({ characters, size = 120, className }: Prop
     };
   }, []);
 
-  // 数据或题目变化时重排动画
+  // 数据或题目变化时重排动画：沿中线逐笔描边
   React.useLayoutEffect(() => {
     if (!data) return;
     svgRefs.current.forEach((svg) => {
       if (!svg) return;
       const paths = svg.querySelectorAll<SVGPathElement>("path[data-anim]");
-      let cursor = 0.15; // 首个笔画前的起始停顿（秒）
+      let cursor = 0.15; // 首笔前起始停顿（秒）
       paths.forEach((p) => {
         const len = p.getTotalLength();
-        const duration = Math.min(1.0, Math.max(0.3, len / 900));
+        const duration = Math.min(1.1, Math.max(0.35, len / 700));
         p.style.strokeDasharray = `${len}`;
         p.style.strokeDashoffset = `${len}`;
         p.style.animation = `so-draw ${duration}s linear ${cursor}s forwards`;
-        cursor += duration + 0.12; // 笔画间停顿
+        cursor += duration + 0.18; // 笔画间停顿
       });
     });
   }, [data, characters, playNonce]);
@@ -95,8 +113,8 @@ export function StrokeOrderAnimation({ characters, size = 120, className }: Prop
       <style>{`@keyframes so-draw { to { stroke-dashoffset: 0; } }`}</style>
       <div className="flex items-center justify-center gap-2">
         {characters.map((ch, ci) => {
-          const strokes = data[String(ch.codePointAt(0) ?? 0)];
-          if (!strokes || strokes.length === 0) {
+          const entry = data[String(ch.codePointAt(0) ?? 0)];
+          if (!entry || !entry.medians || entry.medians.length === 0) {
             return (
               <div
                 key={ci}
@@ -107,7 +125,6 @@ export function StrokeOrderAnimation({ characters, size = 120, className }: Prop
               </div>
             );
           }
-          const flat: string[] = strokes.flat();
           return (
             <div
               key={`${ci}-${playNonce}`}
@@ -124,14 +141,28 @@ export function StrokeOrderAnimation({ characters, size = 120, className }: Prop
                 role="img"
                 aria-label={`${ch} 笔顺动画`}
               >
-                {flat.map((d, pi) => (
+                {/* 浅色轮廓底字（参考） */}
+                {entry.strokes.map((d, pi) => (
                   <path
-                    key={pi}
-                    data-anim="1"
+                    key={`o${pi}`}
                     d={d}
                     fill="none"
+                    stroke="currentColor"
+                    className="text-google-grey-200 dark:text-google-grey-700"
+                    strokeWidth={48}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                ))}
+                {/* 中线逐笔动画（真实笔顺） */}
+                {entry.medians.map((pts, mi) => (
+                  <path
+                    key={`m${mi}`}
+                    data-anim="1"
+                    d={medianToPath(pts)}
+                    fill="none"
                     stroke="#4285f4"
-                    strokeWidth={64}
+                    strokeWidth={72}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />

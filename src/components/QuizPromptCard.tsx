@@ -153,7 +153,7 @@ export function QuizPromptCard({
               字数：
             </span>
             <div className="flex items-center gap-0.5 bg-google-grey-100 dark:bg-google-grey-900 p-0.5 rounded-lg border border-google-grey-200/60 dark:border-google-grey-700/60">
-              {[2, 3, 4, 5].map((cnt) => (
+              {[1, 2, 3, 4, 5].map((cnt) => (
                 <button
                   key={cnt}
                   type="button"
