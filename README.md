@@ -120,6 +120,12 @@ Features planned or currently in development:
 
 ---
 
+## Third-Party Data
+
+- **假名笔顺数据**（`public/stroke-order.json`）：提取自 [animCJK](https://github.com/parsimonhi/animCJK)（© FM-SH），许可为 [LGPL-3.0-or-later](public/licenses/animCJK-LGPL.txt)。覆盖平假名与片假名（U+3041–U+30FF）共 187 字，每笔一个 SVG path。仅用于笔顺参考动画，不参与判定。
+
+---
+
 ## License
 
 Distributed under the MIT License. Feel free to use and adapt this project for your own Japanese learning tools.

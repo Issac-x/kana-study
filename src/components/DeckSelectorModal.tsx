@@ -28,10 +28,10 @@ export interface DeckSelectorModalProps {
 type CategoryFilter = "all" | KanaCategory;
 
 const CATEGORY_TABS: { key: CategoryFilter; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "main", label: "Basic" },
-  { key: "dakuon", label: "Dakuon" },
-  { key: "combo", label: "Combo" },
+  { key: "all", label: "全部" },
+  { key: "main", label: "基础" },
+  { key: "dakuon", label: "浊音/半浊音" },
+  { key: "combo", label: "拗音" },
 ];
 
 export function DeckSelectorModal({
@@ -50,7 +50,7 @@ export function DeckSelectorModal({
   const [open, setOpen] = React.useState(false);
   const [activeCategory, setActiveCategory] = React.useState<CategoryFilter>("all");
 
-  const modeLabel = mode === "hiragana" ? "Hiragana" : "Katakana";
+  const modeLabel = mode === "hiragana" ? "平假名" : "片假名";
   const modeSampleChar = mode === "hiragana" ? "あ" : "ア";
 
   const filteredRows = React.useMemo(() => {
@@ -72,7 +72,7 @@ export function DeckSelectorModal({
     <Dialog.Root open={open} onOpenChange={setOpen}>
       {/* Floating Trigger at Top-Right */}
       <Dialog.Trigger
-        aria-label="Select Kana Deck"
+        aria-label="选择假名词组"
         className={cn(
           "fixed top-3 right-3 sm:top-5 sm:right-6 z-20",
           "flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5",
@@ -114,15 +114,15 @@ export function DeckSelectorModal({
             <div className="flex items-center justify-between gap-2 mb-3">
               <div>
                 <Dialog.Title className="text-base sm:text-lg font-bold text-google-grey-900 dark:text-google-grey-100">
-                  Select Practice Kana
+                  选择练习假名
                 </Dialog.Title>
                 <Dialog.Description className="text-xs text-google-grey-500 dark:text-google-grey-400 mt-0.5">
-                  Choose Basic, Dakuon (゛゜), or Combination (Yōon) characters
+                  选择基础、浊音（゛゜）或拗音假名
                 </Dialog.Description>
               </div>
 
               <Dialog.Close
-                aria-label="Close"
+                aria-label="关闭"
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-google-grey-500 hover:text-google-grey-900 dark:hover:text-google-grey-100 hover:bg-google-grey-100 dark:hover:bg-google-grey-800 transition-all cursor-pointer"
               >
                 <CloseIcon className="w-5 h-5" />
@@ -144,7 +144,7 @@ export function DeckSelectorModal({
                     "data-[active]:bg-white dark:data-[active]:bg-google-grey-700 data-[active]:text-google-blue-600 dark:data-[active]:text-google-blue-300 data-[active]:font-semibold data-[active]:shadow-xs",
                   )}
                 >
-                  Hiragana (あ)
+                  平假名（あ）
                 </Tabs.Tab>
 
                 <Tabs.Tab
@@ -155,7 +155,7 @@ export function DeckSelectorModal({
                     "data-[active]:bg-white dark:data-[active]:bg-google-grey-700 data-[active]:text-google-blue-600 dark:data-[active]:text-google-blue-300 data-[active]:font-semibold data-[active]:shadow-xs",
                   )}
                 >
-                  Katakana (ア)
+                  片假名（ア）
                 </Tabs.Tab>
               </Tabs.List>
             </Tabs.Root>
@@ -185,7 +185,7 @@ export function DeckSelectorModal({
                 <strong className="text-google-blue-600 dark:text-google-blue-400">
                   {selectedCount}
                 </strong>{" "}
-                of {totalCount} characters selected
+                / {totalCount} 个已选
               </span>
 
               <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ export function DeckSelectorModal({
                   onClick={onSelectAll}
                   className="text-google-blue-600 dark:text-google-blue-400 hover:underline font-medium cursor-pointer"
                 >
-                  Select All ({totalCount})
+                  全选（{totalCount}）
                 </button>
                 <span className="text-google-grey-300 dark:text-google-grey-700">
                   •
@@ -204,7 +204,7 @@ export function DeckSelectorModal({
                   onClick={onDeselectAll}
                   className="text-google-grey-500 hover:text-google-red-600 dark:hover:text-google-red-400 font-medium cursor-pointer"
                 >
-                  Reset
+                  重置
                 </button>
               </div>
             </div>
@@ -227,7 +227,7 @@ export function DeckSelectorModal({
                       onClick={() => onToggleRow(row.key)}
                       className="text-[11px] font-medium text-google-blue-600 dark:text-google-blue-400 hover:underline cursor-pointer"
                     >
-                      {isAllRowSelected ? "Deselect Row" : "Select Row"}
+                      {isAllRowSelected ? "取消整行" : "选中整行"}
                     </button>
                   </div>
 
@@ -306,11 +306,11 @@ export function DeckSelectorModal({
           <div className="p-4 sm:p-5 border-t border-google-grey-200 dark:border-google-grey-800 bg-google-grey-50/80 dark:bg-google-grey-900/80 flex-shrink-0 flex items-center justify-between gap-3">
             {selectedCount === 0 ? (
               <span className="text-xs text-google-red-500 font-medium">
-                Select at least 1 character to start
+                至少选择 1 个假名才能开始
               </span>
             ) : (
               <span className="text-xs text-google-grey-500 dark:text-google-grey-400">
-                Ready to practice
+                可以开始练习
               </span>
             )}
 
@@ -323,7 +323,7 @@ export function DeckSelectorModal({
                   : "bg-google-grey-200 dark:bg-google-grey-800 text-google-grey-400 dark:text-google-grey-600 cursor-not-allowed opacity-60",
               )}
             >
-              Start Practice ({selectedCount} Characters)
+              开始练习（{selectedCount} 个）
             </Dialog.Close>
           </div>
         </Dialog.Popup>

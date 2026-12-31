@@ -10,6 +10,7 @@ export interface CheckActionButtonProps {
   onCheck: () => void;
   onNext: () => void;
   onRetry?: () => void;
+  onOverride?: () => void;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export function CheckActionButton({
   onCheck,
   onNext,
   onRetry,
+  onOverride,
   className,
 }: CheckActionButtonProps) {
   if (feedback) {
@@ -58,10 +60,10 @@ export function CheckActionButton({
               )}
             >
               {feedback.score !== undefined
-                ? `${feedback.score}% Accurate`
+                ? `准确度 ${feedback.score}%`
                 : isCorrect
-                  ? "Correct!"
-                  : "Keep Trying"}
+                  ? "正确！"
+                  : "再试试"}
             </span>
             <span className="text-[11px] text-google-grey-600 dark:text-google-grey-300 truncate">
               {feedback.message}
@@ -69,15 +71,22 @@ export function CheckActionButton({
           </div>
         </div>
 
-        {/* Action Button: Only 'Try Again' when incorrect, and 'Next' when correct */}
+        {/* Action Buttons */}
         {!isCorrect ? (
-          <div className="w-full sm:w-auto flex items-center shrink-0">
+          <div className="w-full sm:w-auto flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onOverride}
+              className="w-full sm:w-auto py-2 sm:py-1.5 px-4 sm:px-3.5 rounded-xl border border-google-yellow-300 dark:border-google-yellow-700 hover:bg-google-yellow-50 dark:hover:bg-google-yellow-900/40 active:scale-95 text-google-yellow-700 dark:text-google-yellow-300 text-xs sm:text-sm font-medium cursor-pointer transition-all flex items-center justify-center"
+            >
+              其实是对的
+            </button>
             <button
               type="button"
               onClick={onRetry}
               className="w-full sm:w-auto py-2 sm:py-1.5 px-4 sm:px-3.5 rounded-xl border border-google-grey-300 dark:border-google-grey-700 hover:bg-google-grey-100 dark:hover:bg-google-grey-700 active:scale-95 text-google-grey-700 dark:text-google-grey-200 text-xs sm:text-sm font-medium cursor-pointer transition-all flex items-center justify-center"
             >
-              Try Again
+              再试一次
             </button>
           </div>
         ) : (
@@ -87,7 +96,7 @@ export function CheckActionButton({
               onClick={onNext}
               className="w-full sm:w-auto py-2 sm:py-1.5 px-4 sm:px-3.5 rounded-xl bg-google-blue-600 hover:bg-google-blue-700 active:scale-95 text-white font-medium text-xs sm:text-sm cursor-pointer transition-all shadow-xs flex items-center justify-center gap-1.5"
             >
-              <span>Next</span>
+              <span>下一题</span>
               <ArrowForwardIcon className="w-4 h-4" />
             </button>
           </div>
@@ -107,7 +116,7 @@ export function CheckActionButton({
       type="button"
       onClick={onCheck}
       disabled={isLoading || isAiBusy}
-      aria-label="Check Drawing"
+      aria-label="检查书写"
       className={cn(
         "fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-20",
         "flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3",
@@ -123,29 +132,29 @@ export function CheckActionButton({
       {isLoading ? (
         <>
           <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
-          <span>Checking...</span>
+          <span>检查中...</span>
         </>
       ) : isDownloading ? (
         <>
           <span className="inline-block w-4 h-4 border-2 border-google-blue-600/30 border-t-google-blue-600 rounded-full animate-spin shrink-0" />
           <span className="sm:hidden">
-            Downloading AI ({aiProgress.progress}%)
+            下载 AI（{aiProgress.progress}%）
           </span>
           <span className="hidden sm:inline">
-            Downloading AI ({aiProgress.progress}% · {aiProgress.receivedMB}/{aiProgress.totalMB} MB)
+            下载 AI（{aiProgress.progress}% · {aiProgress.receivedMB}/{aiProgress.totalMB} MB）
           </span>
         </>
       ) : isCompiling ? (
         <>
           <span className="inline-block w-4 h-4 border-2 border-google-blue-600/30 border-t-google-blue-600 rounded-full animate-spin shrink-0" />
-          <span>Preparing AI...</span>
+          <span>准备 AI...</span>
         </>
       ) : isError ? (
-        <span>Failed to Load AI</span>
+        <span>AI 加载失败</span>
       ) : (
         <>
           <CheckIcon className="w-5 h-5" />
-          <span>Check</span>
+          <span>检查</span>
         </>
       )}
     </button>

@@ -1,11 +1,11 @@
 import { useState, useCallback, useMemo } from "react";
 import type { KanaItem, KanaMode } from "@/constants/kana";
 import {
-  VOCABULARY_LIST,
   type WordItem,
   canFormWord,
   getWordCharacters,
 } from "@/constants/vocabulary";
+import { getAllWords } from "@/services/customWords";
 
 export type QuizType = "chars" | "vocab";
 
@@ -17,6 +17,8 @@ export interface QuizQuestion {
   meaning?: string;
   characters: string[];
   mode: KanaMode;
+  /** SRS 学习项键（kana:{id} / word:{id}），判定后写回用。 */
+  itemKeys: string[];
 }
 
 export interface QuizFeedback {
@@ -44,7 +46,7 @@ function createQuestion(
       ),
     );
 
-    const eligibleWords = VOCABULARY_LIST.filter(
+    const eligibleWords = getAllWords().filter(
       (v) => v.mode === mode && canFormWord(v.word, activeChars),
     );
 
@@ -63,6 +65,7 @@ function createQuestion(
       meaning: randomWord.meaning,
       characters,
       mode,
+      itemKeys: [`word:${randomWord.id}`],
     };
   }
 
@@ -94,6 +97,7 @@ function createQuestion(
     romaji: romajiList.join(""),
     characters,
     mode,
+    itemKeys: selected.map((item) => `kana:${item.id}`),
   };
 }
 
@@ -121,7 +125,7 @@ export function useKanaQuiz({ mode, activeItems }: UseKanaQuizProps) {
         mode === "hiragana" ? item.hiragana : item.katakana,
       ),
     );
-    return VOCABULARY_LIST.filter(
+    return getAllWords().filter(
       (v) => v.mode === mode && canFormWord(v.word, activeChars),
     ).length;
   }, [mode, activeItems]);

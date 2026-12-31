@@ -82,7 +82,7 @@ export function useAiLoadingProgress(): AiLoadingProgress {
 }
 
 const CACHE_NAME = "kadle-ai-cache-v1";
-const MODEL_URL = "/model.fp16.onnx";
+const MODEL_URL = `${import.meta.env.BASE_URL}model.fp16.onnx`;
 
 /**
  * Downloads model.fp16.onnx with streaming progress and stores into CacheStorage.
@@ -201,13 +201,13 @@ export async function initAiEngine(): Promise<void> {
     isInitializing = true;
     try {
       // Load labels
-      const labelsRes = await fetch("/labels.json");
+      const labelsRes = await fetch(`${import.meta.env.BASE_URL}labels.json`);
       if (!labelsRes.ok) throw new Error("Failed to download labels.json");
       labels = (await labelsRes.json()) as LabelEntry[];
 
       // Load confusable pairs
       try {
-        const confRes = await fetch("/confusable.json");
+          const confRes = await fetch(`${import.meta.env.BASE_URL}confusable.json`);
         if (confRes.ok) {
           const confList = (await confRes.json()) as { chars: string[] }[];
           confusableMap = new Map();
@@ -477,7 +477,7 @@ export async function evaluateDrawing(
     return {
       status: "try_again",
       score: 0,
-      message: "Canvas is empty. Draw the characters first!",
+      message: "画布是空的，先写出假名吧！",
       details: [],
     };
   }
@@ -549,11 +549,9 @@ export async function evaluateDrawing(
     }));
 
     const top1 = top5[0];
-    const isDirectMatch = isCharacterMatch(expected, top1.char);
-
-    // Also check if expected is in top 3 with high confidence
-    const inTop3 = top5.slice(0, 3).some((t) => isCharacterMatch(expected, t.char) && t.confidence > 0.15);
-    const isMatch = isDirectMatch || inTop3;
+    // Strict matching (D5): top-1 prediction must equal the expected character.
+    // Confusables (へ/ヘ) and small kana (っ→つ) are still normalized by isCharacterMatch.
+    const isMatch = isCharacterMatch(expected, top1.char);
 
     if (!isMatch) {
       allMatched = false;
@@ -576,10 +574,10 @@ export async function evaluateDrawing(
 
   if (allMatched && finalScore >= 70) {
     const compliments = [
-      "Great job! Your strokes are very neat.",
-      "Awesome! Your kana writing is very precise.",
-      "Nice! The character shape looks spot on.",
-      "Excellent! Keep up the smooth strokes.",
+      "写得很棒，笔画很工整！",
+      "太棒了，假名写得很标准！",
+      "不错，字形非常接近标准写法！",
+      "很好，继续保持！",
     ];
     const message = compliments[Math.floor(Math.random() * compliments.length)];
     return {
@@ -595,15 +593,18 @@ export async function evaluateDrawing(
     .map((d, index) => ({ detail: d, index: index + 1 }))
     .filter((item) => !item.detail.isMatch);
 
-  let failureMessage = "Stroke shape does not match. Check the kana hint and try again!";
+  let failureMessage = "字形不太对，看看提示再试一次！";
   if (mismatches.length > 0) {
-    const firstMismatch = mismatches[0];
-    const charLabel = targetCount > 1 ? `character #${firstMismatch.index}` : "character";
-    if (!firstMismatch.detail.predictedChar) {
-      failureMessage = targetCount > 1 ? `Character #${firstMismatch.index} has not been drawn yet.` : "Character has not been drawn yet.";
-    } else {
-      failureMessage = `AI recognized ${charLabel} as '${firstMismatch.detail.predictedChar}'.`;
-    }
+    failureMessage = mismatches
+      .map((item) => {
+        if (!item.detail.predictedChar) {
+          return targetCount > 1 ? `第${item.index}个字还没写` : "字还没写";
+        }
+        return targetCount > 1
+          ? `第${item.index}个字识别为「${item.detail.predictedChar}」`
+          : `识别为「${item.detail.predictedChar}」`;
+      })
+      .join("，");
   }
 
   return {

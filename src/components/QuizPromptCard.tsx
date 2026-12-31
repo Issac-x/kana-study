@@ -5,7 +5,9 @@ import {
   ShuffleIcon,
   LightbulbIcon,
   VolumeUpIcon,
+  EditIcon,
 } from "@/components/Icon";
+import { StrokeOrderAnimation } from "@/components/StrokeOrderAnimation";
 
 export interface QuizPromptCardProps {
   question: QuizQuestion | null;
@@ -17,6 +19,8 @@ export interface QuizPromptCardProps {
   onToggleHint: () => void;
   onNextQuestion: () => void;
   availableVocabCount?: number;
+  /** 复习会话角标（如「复习 2/8」），由 App 传入。 */
+  reviewBadge?: string;
   className?: string;
 }
 
@@ -30,8 +34,11 @@ export function QuizPromptCard({
   onToggleHint,
   onNextQuestion,
   availableVocabCount = 0,
+  reviewBadge,
   className,
 }: QuizPromptCardProps) {
+  const [showStrokeOrder, setShowStrokeOrder] = React.useState(false);
+
   const speakPrompt = React.useCallback(() => {
     if (!question) return;
     if ("speechSynthesis" in window) {
@@ -71,7 +78,7 @@ export function QuizPromptCard({
                   : "text-google-grey-600 dark:text-google-grey-400 hover:text-google-grey-900 dark:hover:text-google-grey-100",
               )}
             >
-              Random
+              随机
             </button>
             <button
               type="button"
@@ -83,15 +90,15 @@ export function QuizPromptCard({
                   : "text-google-grey-600 dark:text-google-grey-400 hover:text-google-grey-900 dark:hover:text-google-grey-100",
               )}
             >
-              Vocabulary ({availableVocabCount})
+              单词 ({availableVocabCount})
             </button>
           </div>
         </div>
 
         <p className="text-xs text-center text-google-grey-600 dark:text-google-grey-300 py-1 font-medium">
           {isVocabEmpty
-            ? "No vocabulary available for this combination. Unlock more kana in the top-right deck!"
-            : "Select characters from the deck to start practicing."}
+            ? "当前组合没有可用单词，去右上角词组里解锁更多假名吧！"
+            : "在右上角词组中选择假名，开始练习。"}
         </p>
       </div>
     );
@@ -123,8 +130,8 @@ export function QuizPromptCard({
                 : "text-google-grey-600 dark:text-google-grey-400 hover:text-google-grey-900 dark:hover:text-google-grey-100",
             )}
           >
-            Random
-          </button>
+              随机
+            </button>
           <button
             type="button"
             onClick={() => onQuizTypeChange("vocab")}
@@ -135,15 +142,15 @@ export function QuizPromptCard({
                 : "text-google-grey-600 dark:text-google-grey-400 hover:text-google-grey-900 dark:hover:text-google-grey-100",
             )}
           >
-            Vocabulary ({availableVocabCount})
-          </button>
+              单词 ({availableVocabCount})
+            </button>
         </div>
 
         {/* Character count selector (only in "chars" mode) */}
         {quizType === "chars" && (
           <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <span className="hidden sm:inline text-[11px] text-google-grey-500 dark:text-google-grey-400 font-medium">
-              Length:
+              字数：
             </span>
             <div className="flex items-center gap-0.5 bg-google-grey-100 dark:bg-google-grey-900 p-0.5 rounded-lg border border-google-grey-200/60 dark:border-google-grey-700/60">
               {[2, 3, 4, 5].map((cnt) => (
@@ -171,8 +178,8 @@ export function QuizPromptCard({
           <button
             type="button"
             onClick={speakPrompt}
-            title="Pronounce (Audio)"
-            aria-label="Pronounce audio"
+            title="朗读发音"
+            aria-label="朗读发音"
             className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg text-google-grey-600 dark:text-google-grey-300 hover:bg-google-grey-100 dark:hover:bg-google-grey-700 transition-all cursor-pointer"
           >
             <VolumeUpIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -182,8 +189,8 @@ export function QuizPromptCard({
           <button
             type="button"
             onClick={onToggleHint}
-            title={showHint ? "Hide Hint" : "Show Kana Hint"}
-            aria-label="Show kana hint"
+            title={showHint ? "隐藏提示" : "显示假名提示"}
+            aria-label="显示假名提示"
             className={cn(
               "w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg transition-all cursor-pointer",
               showHint
@@ -194,12 +201,28 @@ export function QuizPromptCard({
             <LightbulbIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
 
+          {/* Stroke order animation (reference only) */}
+          <button
+            type="button"
+            onClick={() => setShowStrokeOrder((v) => !v)}
+            title={showStrokeOrder ? "隐藏笔顺" : "笔顺演示"}
+            aria-label="笔顺演示"
+            className={cn(
+              "w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg transition-all cursor-pointer",
+              showStrokeOrder
+                ? "bg-google-blue-50 dark:bg-google-blue-900/50 text-google-blue-600 dark:text-google-blue-300 border border-google-blue-200 dark:border-google-blue-700/60"
+                : "text-google-grey-600 dark:text-google-grey-300 hover:bg-google-grey-100 dark:hover:bg-google-grey-700",
+            )}
+          >
+            <EditIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          </button>
+
           {/* Shuffle / Next */}
           <button
             type="button"
             onClick={onNextQuestion}
-            title="Next Prompt (Shuffle)"
-            aria-label="Next prompt"
+            title="下一题"
+            aria-label="下一题"
             className="w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-lg text-google-grey-600 dark:text-google-grey-300 hover:bg-google-grey-100 dark:hover:bg-google-grey-700 transition-all cursor-pointer"
           >
             <ShuffleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
@@ -209,6 +232,11 @@ export function QuizPromptCard({
 
       {/* Main Target Display */}
       <div className="flex flex-col items-center justify-center py-2">
+        {reviewBadge && (
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-google-blue-600 dark:text-google-blue-400 bg-google-blue-50 dark:bg-google-blue-900/40 border border-google-blue-200/60 dark:border-google-blue-700/60 px-2 py-0.5 rounded-full mb-1.5 select-none">
+            {reviewBadge}
+          </span>
+        )}
         {/* Combined Romaji Target (e.g. "ioieu", "kakiku", "sensei") */}
         <span className="text-2xl sm:text-3xl font-mono font-bold tracking-wider text-google-grey-900 dark:text-google-grey-100 select-none">
           {question.romaji}
@@ -226,6 +254,15 @@ export function QuizPromptCard({
           <div className="flex items-center justify-center gap-2 mt-2 text-google-blue-600 dark:text-google-blue-400 font-japanese font-bold text-2xl sm:text-3xl animate-in fade-in zoom-in-95 duration-150">
             {question.characters.join(" ")}
           </div>
+        )}
+
+        {/* Stroke order reference animation */}
+        {showStrokeOrder && (
+          <StrokeOrderAnimation
+            characters={question.characters}
+            size={100}
+            className="mt-2 animate-in fade-in slide-in-from-top-1 duration-150"
+          />
         )}
       </div>
     </div>
